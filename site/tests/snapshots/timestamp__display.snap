@@ -6,7 +6,7 @@ source: site/tests/snapshots.rs
 <dt class="yi-description-list__term">Auto</dt>
 <dd class="yi-description-list__value">
 <span class="yi-tooltip yi-timestamp">
-<time datetime="2026-01-12T14:05:00Z">12 Jan 2026</time>
+<time datetime="2026-01-12T14:05:00Z">Monday 14:05</time>
 </span>
 </dd>
 </div>
@@ -14,7 +14,7 @@ source: site/tests/snapshots.rs
 <dt class="yi-description-list__term">Relative</dt>
 <dd class="yi-description-list__value">
 <span class="yi-tooltip yi-timestamp">
-<time datetime="2026-01-12T14:05:00Z">10 months ago</time>
+<time datetime="2026-01-12T14:05:00Z">2 days ago</time>
 </span>
 </dd>
 </div>
