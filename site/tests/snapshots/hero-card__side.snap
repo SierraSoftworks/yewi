@@ -1,0 +1,25 @@
+---
+source: site/tests/snapshots.rs
+---
+<section class="yi-hero-card yi-hero-card--end yi-hero-card--accent" style="max-inline-size: 56rem">
+<div class="yi-hero-card__layout">
+<div class="yi-hero-card__aside">
+<h3 class="yi-heading yi-heading--2xl">What happens next</h3>
+<span class="yi-text">You get a command to run on the host. It shows up here within a minute, and joins the next rollout.</span>
+</div>
+<div class="yi-hero-card__main">
+<h2 class="yi-heading yi-heading--3xl">Add your first host</h2>
+<div class="yi-field yi-field--stacked">
+<label id="yi-0-label" for="yi-0-control" class="yi-field__label">Name</label>
+<div class="yi-field__body">
+<input value="edge-01" id="yi-0-control" type="text" aria-describedby="yi-0-message" class="yi-input yi-input--md">
+<p id="yi-0-message" class="yi-field__message">Anything you will recognise in a list.</p>
+</div>
+</div>
+<div class="yi-cluster">
+<button type="button" class="yi-button yi-button--primary yi-button--md">Get the command</button>
+<button type="button" class="yi-button yi-button--default yi-button--md">Not now</button>
+</div>
+</div>
+</div>
+</section>

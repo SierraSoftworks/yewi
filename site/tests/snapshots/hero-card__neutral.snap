@@ -1,0 +1,24 @@
+---
+source: site/tests/snapshots.rs
+---
+<section class="yi-hero-card yi-hero-card--start yi-hero-card--neutral" style="max-inline-size: 56rem">
+<div class="yi-hero-card__layout">
+<div class="yi-hero-card__aside">
+<span class="yi-text yi-text--accent">
+<svg style="--yi-icon-size:4rem" viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="yi-icon">
+<path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6ZM22 10l-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10">
+</path>
+</svg>
+</span>
+<h2 class="yi-heading yi-heading--3xl">Priya invited you to Edge fleet</h2>
+<span class="yi-text yi-text--muted">31 hosts in 3 regions</span>
+</div>
+<div class="yi-hero-card__main">
+<span class="yi-text">You will be able to see every host and approve rollouts. Priya can change that later.</span>
+<div class="yi-cluster">
+<button type="button" class="yi-button yi-button--primary yi-button--md">Join the fleet</button>
+<button type="button" class="yi-button yi-button--default yi-button--md">Decline</button>
+</div>
+</div>
+</div>
+</section>

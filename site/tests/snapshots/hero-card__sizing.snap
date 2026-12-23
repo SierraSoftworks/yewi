@@ -1,0 +1,22 @@
+---
+source: site/tests/snapshots.rs
+---
+<section class="yi-hero-card yi-hero-card--start yi-hero-card--accent" style="max-inline-size: 56rem; --yi-hero-card-aside-size: 16rem; --yi-hero-card-main-size: 1fr; --yi-hero-card-min-height: 20rem">
+<div class="yi-hero-card__layout">
+<div class="yi-hero-card__aside">
+<h2 class="yi-heading yi-heading--3xl">Set up your fleet</h2>
+</div>
+<div class="yi-hero-card__main">
+<div class="yi-field yi-field--stacked">
+<label id="yi-0-label" for="yi-0-control" class="yi-field__label">Setup code</label>
+<div class="yi-field__body">
+<input id="yi-0-control" type="text" autocomplete="off" spellcheck="false" aria-describedby="yi-0-message" class="yi-input yi-input--md yi-input--mono">
+<p id="yi-0-message" class="yi-field__message">It is in the file called setup-token on the server.</p>
+</div>
+</div>
+<div class="yi-cluster">
+<button type="button" class="yi-button yi-button--primary yi-button--md">Continue</button>
+</div>
+</div>
+</div>
+</section>
