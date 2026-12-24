@@ -1,16 +1,9 @@
-import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 
-const clipboardText = (page: Page) => page.evaluate(() => (window as any).__clipboard.readText());
 const background = (el: Element) => getComputedStyle(el).backgroundColor;
 
 test.describe("CodeBlock", () => {
-  test.beforeEach(async ({ context, page }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.addInitScript(() => ((window as any).__clipboard = navigator.clipboard));
-  });
-
-  test("names the file and language, and copies the code exactly", async ({ page, example }) => {
+  test("names the file and language, and copies the code exactly", async ({ page, example, clipboard }) => {
     const stage = await example("code-block/basic");
     await expect(stage.getByText("src/app.rs")).toBeVisible();
     await expect(stage.getByText("Rust", { exact: true })).toBeVisible();
@@ -18,7 +11,7 @@ test.describe("CodeBlock", () => {
     await stage.getByRole("button", { name: "Copy code" }).click();
 
     await expect(stage.getByRole("status")).toHaveText("Copied 19 lines");
-    const copied = await clipboardText(page);
+    const copied = await clipboard.read();
     expect(copied).toContain("pub fn App() -> Html {");
     expect(copied).toContain('<Button variant={ButtonVariant::Primary} {on_click}>{ "Deploy" }</Button>');
   });

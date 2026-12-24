@@ -26,7 +26,8 @@ test.describe("VirtualTable", () => {
     // The very last row is reachable and sits at the bottom edge.
     await scrollTo(scroller, 1);
     const last = table.getByRole("row", { name: /4899999/ });
-    await expect(last).toBeInViewport({ ratio: 1 });
+    // Firefox and WebKit round the scroll position, clipping a fraction of a pixel.
+    await expect(last).toBeInViewport({ ratio: 0.99 });
     await expect(last).toHaveAttribute("aria-rowindex", "100001");
     await expect(table.getByRole("columnheader", { name: "Route" })).toBeInViewport();
   });

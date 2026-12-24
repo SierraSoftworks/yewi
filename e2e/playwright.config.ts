@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig, devices } from "@playwright/test";
 
 const port = Number(process.env.PORT ?? 4173);
@@ -8,6 +9,15 @@ const allBrowsers = process.env.YEWI_E2E_BROWSERS === "all";
 
 // Specs that sweep every example. Everything else is a behaviour spec.
 const SWEEPS = /sweeps\/.*\.spec\.ts/;
+
+// The reference engine, drawing text the same way on every Linux machine (see fonts.conf).
+const chromium = {
+  ...devices["Desktop Chrome"],
+  launchOptions: {
+    args: ["--font-render-hinting=none"],
+    env: { ...(process.env as Record<string, string>), FONTCONFIG_FILE: fileURLToPath(new URL("./fonts.conf", import.meta.url)) },
+  },
+};
 
 export default defineConfig({
   testDir: "tests",
@@ -41,18 +51,34 @@ export default defineConfig({
       // Screenshots, accessibility and hydration for every example.
       name: "examples",
       testMatch: SWEEPS,
-      use: { ...devices["Desktop Chrome"] },
+      use: chromium,
     },
     {
       // Interaction specs, recorded for human review.
       name: "behaviour",
       testIgnore: SWEEPS,
-      use: { ...devices["Desktop Chrome"], video: { mode: "on", size: { width: 1280, height: 720 } } },
+      use: { ...chromium, video: { mode: "on", size: { width: 1280, height: 720 } } },
     },
     ...(allBrowsers
       ? [
-          { name: "behaviour-firefox", testIgnore: SWEEPS, use: { ...devices["Desktop Firefox"] } },
-          { name: "behaviour-webkit", testIgnore: SWEEPS, use: { ...devices["Desktop Safari"] } },
+          // Behaviour only: the baselines are Chromium's.
+          {
+            name: "behaviour-firefox",
+            testIgnore: SWEEPS,
+            ignoreSnapshots: true,
+            use: {
+              ...devices["Desktop Firefox"],
+              // Lets a spec read back what a component copied.
+              launchOptions: {
+                firefoxUserPrefs: {
+                  "dom.events.testing.asyncClipboard": true,
+                  // Headless machines have no GPU; the map still needs WebGL.
+                  "webgl.force-enabled": true,
+                },
+              },
+            },
+          },
+          { name: "behaviour-webkit", testIgnore: SWEEPS, ignoreSnapshots: true, use: { ...devices["Desktop Safari"] } },
         ]
       : []),
   ],

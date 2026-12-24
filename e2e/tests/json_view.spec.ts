@@ -43,14 +43,13 @@ test.describe("JsonView", () => {
     await expect(stage.locator("summary")).toHaveCount(1);
   });
 
-  test("copies the whole document, including what is folded", async ({ context, page, example }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test("copies the whole document, including what is folded", async ({ page, example, clipboard }) => {
     const stage = await example("json-view/basic");
 
     await stage.getByRole("button", { name: "Copy JSON" }).click();
     await expect(page.locator("[data-yi-announcer]")).toHaveText("Copied");
 
-    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    const copied = await clipboard.read();
     expect(copied).toContain('\n  "hostname": "edge-fra-02",');
     expect(JSON.parse(copied).interfaces[1]).toEqual({ name: "wg0", addresses: ["10.44.0.7"], mtu: 1420 });
   });

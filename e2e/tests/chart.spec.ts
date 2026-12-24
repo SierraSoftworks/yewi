@@ -12,7 +12,7 @@ test.describe("Chart", () => {
     const plot = stage.getByRole("slider", { name: "Visitors per day" });
     const status = stage.getByRole("status");
 
-    await pointAt(page, plot, 0);
+    await pointAt(page, plot, 0.005);
     await expect(status).toHaveText("Reading 1 Jan");
     const tooltip = stage.locator(".yi-chart__tooltip");
     await expect(tooltip).toContainText("Visitors");
@@ -51,7 +51,7 @@ test.describe("Chart", () => {
     const stage = await example("chart/formatting");
     const plot = stage.getByRole("slider", { name: "Revenue per month" });
 
-    await pointAt(page, plot, 0);
+    await pointAt(page, plot, 0.005);
     const tooltip = stage.locator(".yi-chart__tooltip");
     await expect(tooltip).toContainText("Jan 2026");
     await expect(tooltip).toContainText("€18400");

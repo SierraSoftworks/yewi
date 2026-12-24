@@ -1,20 +1,14 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 
-/** What is on the clipboard. */
-const clipboardText = (page: Page) => page.evaluate(() => navigator.clipboard.readText());
 
 test.describe("Server-only pages", () => {
-  test.beforeEach(async ({ context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  });
-
-  test("a copy button copies, confirms and returns to idle", async ({ page, serverOnly, problems }) => {
+  test("a copy button copies, confirms and returns to idle", async ({ page, serverOnly, problems, clipboard }) => {
     const stage = await serverOnly("copyable/button");
     const copy = stage.getByRole("button", { name: "Copy command" }).first();
 
     await copy.click();
-    expect(await clipboardText(page)).toBe("nomad job run caddy.hcl");
+    expect(await clipboard.read()).toBe("nomad job run caddy.hcl");
     await expect(copy).toHaveAttribute("data-yi-state", "copied");
     await expect(copy).toHaveAttribute("title", "Copied");
     await expect(page.getByRole("status").filter({ hasText: /^Copied$/ })).toBeAttached();
@@ -26,22 +20,22 @@ test.describe("Server-only pages", () => {
     expect(problems).toEqual([]);
   });
 
-  test("a copy button works from the keyboard, and a disabled one does nothing", async ({ page, serverOnly }) => {
+  test("a copy button works from the keyboard, and a disabled one does nothing", async ({ page, serverOnly, clipboard }) => {
     const stage = await serverOnly("copyable/button");
-    await page.evaluate(() => navigator.clipboard.writeText("untouched"));
+    await clipboard.write("untouched");
 
     await stage.getByRole("button", { name: "Copy", exact: true }).click({ force: true });
-    expect(await clipboardText(page)).toBe("untouched");
+    expect(await clipboard.read()).toBe("untouched");
 
     const labelled = stage.getByRole("button", { name: "Copy command" }).nth(1);
     await labelled.focus();
     await page.keyboard.press("Enter");
     await expect(labelled).toHaveAttribute("data-yi-state", "copied");
-    expect(await clipboardText(page)).toBe("nomad job run caddy.hcl");
+    expect(await clipboard.read()).toBe("nomad job run caddy.hcl");
   });
 
   for (const example of ["code-block/basic", "code-block/lines"]) {
-    test(`a code block copies exactly the code it shows: ${example}`, async ({ page, serverOnly }) => {
+    test(`a code block copies exactly the code it shows: ${example}`, async ({ page, serverOnly, clipboard }) => {
       const stage = await serverOnly(example);
       const block = stage.locator(".yi-code-block").first();
       const shown = await block.locator("pre > code").evaluate((code) => code.textContent);
@@ -49,7 +43,7 @@ test.describe("Server-only pages", () => {
       await block.getByRole("button", { name: "Copy" }).click();
       await expect(block.getByRole("button", { name: "Copy" })).toHaveAttribute("data-yi-state", "copied");
       expect(shown).toContain("\n");
-      expect(await clipboardText(page)).toBe(shown);
+      expect(await clipboard.read()).toBe(shown);
     });
   }
 
