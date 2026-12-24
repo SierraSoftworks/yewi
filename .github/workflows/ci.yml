@@ -44,6 +44,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # The image has no C toolchain, and Rust links with `cc`.
+      - run: apt-get update && apt-get install --yes --no-install-recommends build-essential
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown

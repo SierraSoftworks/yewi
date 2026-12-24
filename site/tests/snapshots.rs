@@ -5,7 +5,9 @@
 //! old one. Review the difference, then accept with `cargo insta accept`, or
 //! re-run with `INSTA_UPDATE=always`.
 
-use yewi_site::pages::PAGES;
+use yew::prelude::*;
+use yewi::{Now, NowProvider};
+use yewi_site::{EXAMPLE_NOW_MILLIS, pages::PAGES};
 
 #[test]
 fn examples_render_as_recorded() {
@@ -17,7 +19,13 @@ fn examples_render_as_recorded() {
     for page in PAGES {
         for example in page.def.examples {
             yewi::hooks::reset_ids();
-            let html = yewi_test::render(example.render);
+            // The site's frozen clock, or relative times would age out of their snapshots.
+            let render = example.render;
+            let html = yewi_test::render(move || {
+                html! {
+                    <NowProvider now={Now::from_epoch_millis(EXAMPLE_NOW_MILLIS)} live=false>{ render() }</NowProvider>
+                }
+            });
             // One element per line keeps the recorded files reviewable.
             let readable = html.replace("><", ">\n<");
             insta::assert_snapshot!(format!("{}__{}", page.slug, example.slug()), readable);

@@ -1,0 +1,95 @@
+// HeroCard
+//
+// Two halves side by side, stacked when the card itself is narrow. The card
+// is the size container, so give it room (`flex: 1`) when it sits in a row.
+// The aside rounds its own corners, so nothing in the card is clipped.
+@use "api" as *;
+
+:where(.yi-hero-card) {
+  // Component tokens
+  --yi-hero-card-aside-size: 1fr; // The aside's share of the width, or a length.
+  --yi-hero-card-main-size: 1.1fr;
+  --yi-hero-card-min-height: 0; // While side by side. Keeps the card still when its content changes.
+  --yi-hero-card-padding: var(--yi-space-2xl); // One length. At most `--yi-space-xl` while stacked.
+  --yi-hero-card-gap: var(--yi-space-xl); // Between the children of each half. At most `--yi-space-lg` while stacked.
+  --yi-hero-card-aside-bg: var(--yi-accent-soft);
+}
+
+.yi-hero-card {
+  @include card-surface;
+
+  min-inline-size: 0;
+  container: yi-hero-card / inline-size;
+  color: var(--yi-fg);
+
+  &--neutral {
+    --yi-hero-card-aside-bg: var(--yi-tone-1);
+  }
+}
+
+// Stacked, the aside first. There is only room for so much padding.
+.yi-hero-card__layout {
+  // The radius of a fill flush against the inside of the border.
+  --yi-hero-card-inner-radius: calc(var(--yi-radius-card) - 1px);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.yi-hero-card__aside,
+.yi-hero-card__main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: min(var(--yi-hero-card-gap), var(--yi-space-lg));
+  min-inline-size: 0;
+  padding: min(var(--yi-hero-card-padding), var(--yi-space-xl));
+}
+
+.yi-hero-card__aside {
+  background: var(--yi-hero-card-aside-bg);
+  border-start-start-radius: var(--yi-hero-card-inner-radius);
+  border-start-end-radius: var(--yi-hero-card-inner-radius);
+}
+
+@container yi-hero-card (inline-size >= 40rem) {
+  .yi-hero-card__layout {
+    grid-template-columns: minmax(0, var(--yi-hero-card-aside-size)) minmax(0, var(--yi-hero-card-main-size));
+    min-block-size: var(--yi-hero-card-min-height);
+  }
+
+  .yi-hero-card__aside,
+  .yi-hero-card__main {
+    gap: var(--yi-hero-card-gap);
+    padding: var(--yi-hero-card-padding);
+  }
+
+  .yi-hero-card__aside {
+    border-start-end-radius: 0;
+    border-end-start-radius: var(--yi-hero-card-inner-radius);
+  }
+
+  .yi-hero-card--end {
+    > .yi-hero-card__layout {
+      grid-template-columns: minmax(0, var(--yi-hero-card-main-size)) minmax(0, var(--yi-hero-card-aside-size));
+    }
+
+    > .yi-hero-card__layout > .yi-hero-card__aside {
+      order: 1;
+      border-radius: 0;
+      border-start-end-radius: var(--yi-hero-card-inner-radius);
+      border-end-end-radius: var(--yi-hero-card-inner-radius);
+    }
+  }
+}
+
+// Fills are dropped here, so an outline tells the halves apart.
+@media (forced-colors: active) {
+  .yi-hero-card {
+    border-color: CanvasText;
+  }
+
+  .yi-hero-card__aside {
+    outline: 1px solid CanvasText;
+  }
+}
