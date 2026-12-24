@@ -13,7 +13,7 @@ test.describe("RadioGroup", () => {
     await expect(stage.getByRole("status")).toHaveText("Strategy: canary");
   });
 
-  test("is one tab stop, and arrow keys move the selection", async ({ page, example }) => {
+  test("is one tab stop, and arrow keys move the selection", async ({ page, example, browserName }) => {
     const stage = await example("radio/basic");
     const status = stage.getByRole("status");
 
@@ -25,10 +25,14 @@ test.describe("RadioGroup", () => {
     await page.keyboard.press("ArrowDown");
     await expect(status).toHaveText("Strategy: blue-green");
     await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("ArrowDown");
-    await expect(status).toHaveText("Strategy: rolling");
-    await page.keyboard.press("ArrowUp");
     await expect(status).toHaveText("Strategy: canary");
+    // Safari's native radios stop at the ends rather than wrapping.
+    if (browserName !== "webkit") {
+      await page.keyboard.press("ArrowDown");
+      await expect(status).toHaveText("Strategy: rolling");
+      await page.keyboard.press("ArrowUp");
+      await expect(status).toHaveText("Strategy: canary");
+    }
     await expect(stage.getByRole("radio", { name: "Canary" })).toBeFocused();
 
     await page.keyboard.press("Tab");
@@ -76,7 +80,7 @@ test.describe("RadioGroup", () => {
     await expect(stage.getByRole("status")).toHaveText("Platform: docker");
   });
 
-  test("cards follow the arrow keys, skip a disabled one and show focus on the card", async ({ page, example }) => {
+  test("cards follow the arrow keys, skip a disabled one and show focus on the card", async ({ page, example, browserName }) => {
     const stage = await example("radio/card-list");
     await page.keyboard.press("Tab");
     const tailscale = stage.getByRole("radio", { name: /Over Tailscale/ });
@@ -86,7 +90,8 @@ test.describe("RadioGroup", () => {
     await page.keyboard.press("ArrowDown");
     await expect(stage.getByRole("status")).toHaveText("Method: token");
     await page.keyboard.press("ArrowDown");
-    await expect(stage.getByRole("status")).toHaveText("Method: tailscale");
+    // Past the last enabled card: Safari stays there, the others wrap.
+    await expect(stage.getByRole("status")).toHaveText(browserName === "webkit" ? "Method: token" : "Method: tailscale");
     await expect(stage.getByRole("radio", { name: /Over SSH/ })).toBeDisabled();
   });
 

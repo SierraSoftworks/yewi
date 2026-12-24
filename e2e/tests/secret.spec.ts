@@ -1,10 +1,7 @@
-import type { Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 
 const TOKEN = "rtk_live_9Zp4mQ2vX7cL1sT8bN5wK3hJ6dF0gR4yU2aE7iO1pM8nB5vC3xZ6lK9jH";
 
-/** What is on the clipboard, read through a handle that survives the stubs below. */
-const clipboardText = (page: Page) => page.evaluate(() => (window as any).__clipboard.readText());
 
 test.describe("SecretInput", () => {
   test("masks typing until the show button is pressed, keeping focus in the field", async ({ example }) => {
@@ -84,19 +81,14 @@ test.describe("SecretInput", () => {
 });
 
 test.describe("SecretValue", () => {
-  test.beforeEach(async ({ context, page }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.addInitScript(() => ((window as any).__clipboard = navigator.clipboard));
-  });
-
-  test("a concealed value is absent until shown, and copies either way", async ({ page, example }) => {
+  test("a concealed value is absent until shown, and copies either way", async ({ page, example, clipboard }) => {
     const stage = await example("secret/value");
     const secret = stage.getByRole("group", { name: "Client secret" });
 
     await expect(secret).not.toContainText("cs_9Zp4");
     await secret.getByRole("button", { name: "Copy" }).click();
     await expect(stage.getByRole("status")).toHaveText("Copied the client secret");
-    expect(await clipboardText(page)).toMatch(/^cs_9Zp4/);
+    expect(await clipboard.read()).toMatch(/^cs_9Zp4/);
 
     const show = secret.getByRole("button", { name: "Show value" });
     await show.click();
@@ -121,12 +113,7 @@ test.describe("SecretValue", () => {
 });
 
 test.describe("SecretReveal", () => {
-  test.beforeEach(async ({ context, page }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.addInitScript(() => ((window as any).__clipboard = navigator.clipboard));
-  });
-
-  test("presents a new secret to copy and stays until dismissed", async ({ page, example }) => {
+  test("presents a new secret to copy and stays until dismissed", async ({ page, example, clipboard }) => {
     await page.clock.install();
     const stage = await example("secret/reveal");
 
@@ -136,7 +123,7 @@ test.describe("SecretReveal", () => {
     await expect(panel).toContainText(TOKEN);
 
     await panel.getByRole("button", { name: "Copy" }).click();
-    expect(await clipboardText(page)).toBe(TOKEN);
+    expect(await clipboard.read()).toBe(TOKEN);
 
     // Never closes on its own.
     await page.clock.runFor(120_000);

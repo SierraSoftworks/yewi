@@ -12,7 +12,7 @@ test.describe("SegmentedControl", () => {
     await expect(stage.getByRole("status")).toHaveText("Showing all 37 files");
   });
 
-  test("is one tab stop, and arrow keys move the selection", async ({ page, example }) => {
+  test("is one tab stop, and arrow keys move the selection", async ({ page, example, browserName }) => {
     const stage = await example("segmented-control/icons");
     const status = stage.getByRole("status");
 
@@ -22,12 +22,14 @@ test.describe("SegmentedControl", () => {
     await expect(status).toHaveText("Layout: grid, aligned left");
     await page.keyboard.press("ArrowLeft");
     await page.keyboard.press("ArrowLeft");
-    await expect(status).toHaveText("Layout: columns, aligned left");
+    // Back past the first segment: Safari's native radios stay there, the others wrap.
+    const layout = browserName === "webkit" ? "list" : "columns";
+    await expect(status).toHaveText(`Layout: ${layout}, aligned left`);
 
     await page.keyboard.press("Tab");
     await expect(stage.getByRole("radio", { name: "Left" })).toBeFocused();
     await page.keyboard.press("ArrowRight");
-    await expect(status).toHaveText("Layout: columns, aligned center");
+    await expect(status).toHaveText(`Layout: ${layout}, aligned center`);
   });
 
   test("shows a focus indicator on the focused segment", async ({ page, example }) => {
@@ -37,7 +39,7 @@ test.describe("SegmentedControl", () => {
     await expect(segment).toHaveCSS("outline-style", "solid");
   });
 
-  test("skips disabled segments", async ({ page, example }) => {
+  test("skips disabled segments", async ({ page, example, browserName }) => {
     const stage = await example("segmented-control/states");
     const range = stage.getByRole("radiogroup", { name: "Range", exact: true });
     await expect(range.getByRole("radio", { name: "Year" })).toBeDisabled();
@@ -45,7 +47,8 @@ test.describe("SegmentedControl", () => {
     await range.getByRole("radio", { name: "Day" }).focus();
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("ArrowRight");
-    await expect(stage.getByRole("status")).toHaveText("Range: day");
+    // Year is disabled. Past Week, Safari stays put and the others wrap.
+    await expect(stage.getByRole("status")).toHaveText(browserName === "webkit" ? "Range: week" : "Range: day");
 
     for (const radio of await stage.getByRole("radiogroup", { name: "Archived range" }).getByRole("radio").all()) {
       await expect(radio).toBeDisabled();

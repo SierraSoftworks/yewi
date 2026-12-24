@@ -17,8 +17,8 @@ test.describe("QrCode", () => {
     await expect(stage.getByRole("img", { name: "Enrolment link for the tablet" })).toBeVisible();
     await expect(modules).not.toHaveAttribute("d", before!);
 
-    await page.keyboard.press("Shift+Tab");
-    await page.keyboard.press("Enter");
+    // Not Shift+Tab: Safari does not focus a button that was clicked.
+    await stage.getByRole("button", { name: "Phone" }).press("Enter");
     await expect(stage.getByRole("status")).toHaveText("Enrolling the phone");
     await expect(modules).toHaveAttribute("d", before!);
   });

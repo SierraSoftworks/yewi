@@ -6,6 +6,32 @@ export { expect };
 
 export type Theme = "light" | "dark";
 
+/** The system clipboard, as each engine lets a test reach it. */
+export interface Clipboard {
+  read: () => Promise<string>;
+  write: (text: string) => Promise<void>;
+}
+
+/**
+ * WebKit refuses `readText` to a script, so read by pasting into a scratch
+ * field, inside the open modal if there is one, then hand focus back.
+ */
+async function paste(page: Page) {
+  const scratch = await page.evaluateHandle(() => {
+    const focused = document.activeElement as HTMLElement | null;
+    const field = Object.assign(document.createElement("textarea"), { focused });
+    (document.querySelector("dialog:modal") ?? document.body).append(field);
+    field.focus({ preventScroll: true });
+    return field;
+  });
+  await page.keyboard.press("ControlOrMeta+V");
+  return scratch.evaluate((field) => {
+    field.remove();
+    field.focused?.focus({ preventScroll: true });
+    return field.value;
+  });
+}
+
 export interface ExampleInfo {
   page: string;
   example: string;
@@ -42,6 +68,19 @@ export async function hydrated(page: Page) {
 /** Console noise that says nothing about the page: headless WebGL reads frames back in software. */
 const NOISE = /GL Driver Message .* GPU stall due to ReadPixels/;
 
+/**
+ * Headless Firefox keeps focus on the last focusable element when Tab is
+ * pressed, having no browser chrome to hand it to. Give it somewhere to go.
+ */
+async function focusExit(page: Page, browserName: string) {
+  if (browserName !== "firefox") return;
+  await page.evaluate(() => {
+    const exit = Object.assign(document.createElement("span"), { tabIndex: 0 });
+    exit.style.cssText = "position:fixed;inset-block-end:0;inline-size:1px;block-size:1px";
+    document.body.append(exit);
+  });
+}
+
 export interface Fixtures {
   /**
    * Opens one example on its isolated route, waits for it to become
@@ -53,6 +92,8 @@ export interface Fixtures {
    * a document that loads no wasm) and returns its stage.
    */
   serverOnly: (id: string, options?: { theme?: Theme }) => Promise<Locator>;
+  /** Reads and seeds the clipboard. It keeps working when a spec stubs `navigator.clipboard`. */
+  clipboard: Clipboard;
   /** Console errors, warnings and uncaught exceptions seen so far. */
   problems: string[];
   /** Records what a behaviour spec does to each example, for the review gallery to replay. */
@@ -60,6 +101,17 @@ export interface Fixtures {
 }
 
 export const test = base.extend<Fixtures>({
+  clipboard: async ({ page, context, browserName }, use) => {
+    // Only Chromium has these permissions. Firefox is opened up in playwright.config.ts.
+    if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.addInitScript(() => ((window as any).__clipboard = navigator.clipboard));
+    await use({
+      read: () =>
+        browserName === "webkit" ? paste(page) : page.evaluate<string>(() => (window as any).__clipboard.readText()),
+      write: (text) => page.evaluate((value) => (window as any).__clipboard.writeText(value), text),
+    });
+  },
+
   problems: async ({ page }, use) => {
     const problems: string[] = [];
     page.on("console", (message) => {
@@ -97,7 +149,7 @@ export const test = base.extend<Fixtures>({
     { auto: true },
   ],
 
-  serverOnly: async ({ page }, use) => {
+  serverOnly: async ({ page, browserName }, use) => {
     let wasm = 0;
     page.on("request", (request) => {
       if (request.url().endsWith(".wasm")) wasm += 1;
@@ -105,12 +157,13 @@ export const test = base.extend<Fixtures>({
     await use(async (id, { theme } = {}) => {
       await page.goto(`/_static/${id}${theme ? `?theme=${theme}` : ""}`);
       await page.evaluate(() => document.fonts.ready);
+      await focusExit(page, browserName);
       return page.locator("[data-example]");
     });
     expect(wasm, "a server-only page loaded wasm").toBe(0);
   },
 
-  example: async ({ page }, use) => {
+  example: async ({ page, browserName }, use) => {
     await use(async (id, { theme } = {}) => {
       const [name, example] = id.split("/");
       if (!examples.some((e) => e.page === name && e.example === example)) {
@@ -118,6 +171,7 @@ export const test = base.extend<Fixtures>({
       }
       await page.goto(`/_examples/${id}${theme ? `?theme=${theme}` : ""}`);
       await hydrated(page);
+      await focusExit(page, browserName);
       return page.locator("[data-example]");
     });
   },
